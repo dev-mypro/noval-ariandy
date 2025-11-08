@@ -1,0 +1,342 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Login / Register</title>
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body>
+    <div class="form-container">
+      <h1>Welcome</h1>
+      <div class="tabs">
+        <div class="tab active" id="loginTab">Login</div>
+        <div class="tab" id="registerTab">Register</div>
+      </div>
+
+      <!-- Login Form -->
+      <div id="loginForm" class="form-content active">
+        <form id="loginFormElem">
+          <div>
+            <label>Email</label>
+            <input type="email" id="loginEmail" required />
+            <div class="error" id="loginEmailError"></div>
+          </div>
+          <div>
+            <label>Password</label>
+            <div style="position: relative;">
+              <input type="password" id="loginPassword" required style="padding-right: 40px;" />
+              <img src="/asset/show.png" class="password-toggle" onclick="togglePassword('loginPassword', this)" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; width: 20px; height: 20px;" alt="Toggle password">
+            </div>
+          </div>
+          <button type="submit">Login</button>
+          <div id="loginMsg"></div>
+        </form>
+      </div>
+
+      <!-- Register Form -->
+      <div id="registerForm" class="form-content">
+        <form id="registerFormElem">
+          <div>
+            <label>Name</label>
+            <input id="registerName" required />
+            <div class="error" id="registerNameError"></div>
+          </div>
+          <div>
+            <label>Email</label>
+            <input type="email" id="registerEmail" required />
+            <div class="error" id="registerEmailError"></div>
+          </div>
+          <div>
+            <label>Password</label>
+            <div style="position: relative;">
+              <input type="password" id="registerPassword" required style="padding-right: 40px;" />
+              <img src="/asset/show.png" class="password-toggle" onclick="togglePassword('registerPassword', this)" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; width: 20px; height: 20px;" alt="Toggle password">
+            </div>
+            <div class="error" id="registerPasswordError"></div>
+          </div>
+          <div>
+            <label>Phone (optional)</label>
+            <input id="registerPhone" />
+            <div class="error" id="registerPhoneError"></div>
+          </div>
+          <button type="submit">Register</button>
+          <div id="registerMsg"></div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      // Toggle password visibility
+      function togglePassword(inputId, iconElement) {
+        const input = document.getElementById(inputId);
+        if (input.type === 'password') {
+          input.type = 'text';
+          iconElement.src = '/asset/hide.png'; // Change to hide icon
+        } else {
+          input.type = 'password';
+          iconElement.src = '/asset/show.png'; // Change to show icon
+        }
+      }
+
+      // Validation functions
+      function validateEmail(email) {
+        if (!email || email.trim() === '') {
+          return 'Email is required';
+        }
+        if (!email.includes('@')) {
+          return 'Email must contain @';
+        }
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+          return 'Please enter a valid email address';
+        }
+        return null;
+      }
+
+      function validatePassword(password) {
+        if (!password || password.trim() === '') {
+          return 'Password is required';
+        }
+        if (password.length < 8) {
+          return 'Password must be at least 8 characters';
+        }
+        if (!/[A-Z]/.test(password)) {
+          return 'Password must contain at least 1 uppercase letter';
+        }
+        if (!/[a-z]/.test(password)) {
+          return 'Password must contain at least 1 lowercase letter';
+        }
+        if (!/[0-9]/.test(password)) {
+          return 'Password must contain at least 1 number';
+        }
+        if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) {
+          return 'Password must contain at least 1 symbol (!@#$%^&*...)';
+        }
+        return null;
+      }
+
+      function validateName(name) {
+        if (!name || name.trim() === '') {
+          return 'Name is required';
+        }
+        if (name.trim().length < 2) {
+          return 'Name must be at least 2 characters';
+        }
+        return null;
+      }
+
+      function validatePhone(phone, required = false) {
+        if (!required && (!phone || phone.trim() === '')) {
+          return null; // Phone is optional
+        }
+        if (phone && phone.trim() !== '') {
+          // Basic phone validation (10-15 digits, optional + at start)
+          const phoneRegex = /^\+?[0-9]{10,15}$/;
+          if (!phoneRegex.test(phone.replace(/[\s\-()]/g, ''))) {
+            return 'Phone must be 10-15 digits (optional +, spaces, -, () allowed)';
+          }
+        }
+        return null;
+      }
+
+      function clearErrors() {
+        document.querySelectorAll('.error').forEach(el => el.textContent = '');
+        document.getElementById('loginMsg').textContent = '';
+        document.getElementById('registerMsg').textContent = '';
+      }
+
+      // Tab switching
+      document.getElementById('loginTab').addEventListener('click', () => {
+        document.getElementById('loginTab').classList.add('active');
+        document.getElementById('registerTab').classList.remove('active');
+        document.getElementById('loginForm').classList.add('active');
+        document.getElementById('registerForm').classList.remove('active');
+        clearErrors();
+        
+        // Clear all input fields in both forms
+        document.getElementById('loginEmail').value = '';
+        document.getElementById('loginPassword').value = '';
+        document.getElementById('registerName').value = '';
+        document.getElementById('registerEmail').value = '';
+        document.getElementById('registerPassword').value = '';
+        document.getElementById('registerPhone').value = '';
+      });
+
+      document.getElementById('registerTab').addEventListener('click', () => {
+        document.getElementById('registerTab').classList.add('active');
+        document.getElementById('loginTab').classList.remove('active');
+        document.getElementById('registerForm').classList.add('active');
+        document.getElementById('loginForm').classList.remove('active');
+        clearErrors();
+        
+        // Clear all input fields in both forms
+        document.getElementById('loginEmail').value = '';
+        document.getElementById('loginPassword').value = '';
+        document.getElementById('registerName').value = '';
+        document.getElementById('registerEmail').value = '';
+        document.getElementById('registerPassword').value = '';
+        document.getElementById('registerPhone').value = '';
+      });
+
+      // Login attempt tracking
+      const MAX_ATTEMPTS = 5;
+      const COOLDOWN_MINUTES = 5;
+      
+      function getLoginAttempts() {
+        const data = localStorage.getItem('loginAttempts');
+        if (!data) return { count: 0, lockedUntil: null };
+        return JSON.parse(data);
+      }
+      
+      function setLoginAttempts(count, lockedUntil = null) {
+        localStorage.setItem('loginAttempts', JSON.stringify({ count, lockedUntil }));
+      }
+      
+      function resetLoginAttempts() {
+        localStorage.removeItem('loginAttempts');
+      }
+      
+      function checkLoginCooldown() {
+        const attempts = getLoginAttempts();
+        if (attempts.lockedUntil) {
+          const now = Date.now();
+          if (now < attempts.lockedUntil) {
+            const remainingMs = attempts.lockedUntil - now;
+            const remainingMinutes = Math.ceil(remainingMs / 60000);
+            return `Too many failed attempts. Please try again in ${remainingMinutes} minute(s).`;
+          } else {
+            // Cooldown expired, reset
+            resetLoginAttempts();
+          }
+        }
+        return null;
+      }
+
+      // Login handler
+      document.getElementById('loginFormElem').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearErrors();
+
+        // Check cooldown
+        const cooldownMsg = checkLoginCooldown();
+        if (cooldownMsg) {
+          const msgEl = document.getElementById('loginMsg');
+          msgEl.textContent = cooldownMsg;
+          msgEl.className = 'error';
+          return;
+        }
+
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+
+        // Validate
+        let hasError = false;
+        
+        const emailError = validateEmail(email);
+        if (emailError) {
+          document.getElementById('loginEmailError').textContent = emailError;
+          hasError = true;
+        }
+
+        if (hasError) return;
+
+        // Submit
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ email, password })
+        });
+        
+        const msgEl = document.getElementById('loginMsg');
+        if (res.ok) {
+          const d = await res.json();
+          localStorage.setItem('jwt', d.token);
+          resetLoginAttempts(); // Reset on successful login
+          msgEl.textContent = 'Login success!';
+          msgEl.className = 'success';
+          setTimeout(() => location.href = '/home.html', 800);
+        } else {
+          const ebody = await res.json().catch(() => ({message:'Login failed'}));
+          
+          // Track failed attempt
+          const attempts = getLoginAttempts();
+          const newCount = attempts.count + 1;
+          
+          if (newCount >= MAX_ATTEMPTS) {
+            // Lock the account for 5 minutes
+            const lockedUntil = Date.now() + (COOLDOWN_MINUTES * 60 * 1000);
+            setLoginAttempts(newCount, lockedUntil);
+            msgEl.textContent = `Too many failed attempts. Please try again in ${COOLDOWN_MINUTES} minutes.`;
+          } else {
+            setLoginAttempts(newCount);
+            const remaining = MAX_ATTEMPTS - newCount;
+            msgEl.textContent = `${ebody.message || 'Login failed'}. ${remaining} attempt(s) remaining.`;
+          }
+          msgEl.className = 'error';
+        }
+      });
+
+      // Register handler
+      document.getElementById('registerFormElem').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearErrors();
+
+        const name = document.getElementById('registerName').value;
+        const email = document.getElementById('registerEmail').value;
+        const password = document.getElementById('registerPassword').value;
+        const phone = document.getElementById('registerPhone').value;
+
+        // Validate
+        let hasError = false;
+
+        const nameError = validateName(name);
+        if (nameError) {
+          document.getElementById('registerNameError').textContent = nameError;
+          hasError = true;
+        }
+
+        const emailError = validateEmail(email);
+        if (emailError) {
+          document.getElementById('registerEmailError').textContent = emailError;
+          hasError = true;
+        }
+
+        const passwordError = validatePassword(password);
+        if (passwordError) {
+          document.getElementById('registerPasswordError').textContent = passwordError;
+          hasError = true;
+        }
+
+        const phoneError = validatePhone(phone, false);
+        if (phoneError) {
+          document.getElementById('registerPhoneError').textContent = phoneError;
+          hasError = true;
+        }
+
+        if (hasError) return;
+
+        // Submit
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ name, email, password, phoneNumber: phone })
+        });
+        
+        const msgEl = document.getElementById('registerMsg');
+        if (res.status === 201) {
+          msgEl.textContent = 'Registered! Please login.';
+          msgEl.className = 'success';
+          setTimeout(() => {
+            // Switch to login tab
+            document.getElementById('loginTab').click();
+            document.getElementById('loginEmail').value = email;
+          }, 800);
+        } else {
+          const ebody = await res.json().catch(() => ({message:'Register failed'}));
+          msgEl.textContent = ebody.message || 'Register failed';
+          msgEl.className = 'error';
+        }
+      });
+    </script>
+  </body>
+</html>

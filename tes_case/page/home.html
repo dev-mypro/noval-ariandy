@@ -1,0 +1,109 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>User Management System - Home</title>
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body>
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <a href="/manage.html" id="manageLink">Manage Users</a>
+        <a href="#" id="logoutLink">Logout</a>
+    </div>
+
+    <!-- Main Container -->
+      <div class="welcome-section">
+        <div class="greeting">Hi <span id="name">Guest</span>,</div>
+        <div class="subtitle">Welcome to User Management System</div>
+        <div class="description">Here you can view, edit, and delete available users</div>
+        
+        <hr class="divider">
+        
+        <div class="section-title">Data Status</div>
+        
+        <div class="stats-grid">
+          <div class="stat-card card-blue">
+            <h3>Total Users</h3>
+            <div class="stat-value" id="totalUsers">
+              <div class="loading">Loading...</div>
+            </div>
+          </div>
+          
+          <div class="stat-card card-green">
+            <h3>Active Users</h3>
+            <div class="stat-value" id="activeUsers">
+              <div class="loading">Loading...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    <script>
+      // Check authentication
+      const token = localStorage.getItem('jwt');
+      if (!token) {
+        location.href = '/index.html';
+      }
+
+      // Logout handler
+      document.getElementById('logoutLink').addEventListener('click', async (e) => {
+        e.preventDefault();
+        const token = localStorage.getItem('jwt');
+        if (token) {
+          await fetch('/api/auth/logout', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + token }
+          }).catch(() => {});
+        }
+        localStorage.removeItem('jwt');
+        location.href = '/index.html';
+      });
+
+      // Fetch user data and statistics
+      async function loadDashboard() {
+        try {
+          // Get current user info from API
+          const userResponse = await fetch('/api/auth/me', {
+            headers: { 'Authorization': 'Bearer ' + token }
+          });
+
+          if (!userResponse.ok) {
+            throw new Error('Unauthorized');
+          }
+
+          const currentUser = await userResponse.json();
+          document.getElementById('name').textContent = currentUser.name || 'User';
+
+          // Get all users for statistics
+          const response = await fetch('/api/user', {
+            headers: { 'Authorization': 'Bearer ' + token }
+          });
+
+          if (!response.ok) {
+            throw new Error('Unauthorized');
+          }
+
+          const users = await response.json();
+
+          // Calculate statistics
+          const totalUsers = users.length;
+          const activeUsers = users.filter(u => u.status === 'Active').length;
+
+          // Update UI
+          document.getElementById('totalUsers').innerHTML = `<div>${totalUsers}</div>`;
+          document.getElementById('activeUsers').innerHTML = `<div>${activeUsers}</div>`;
+
+        } catch (error) {
+          console.error('Error loading dashboard:', error);
+          // Token expired or invalid
+          localStorage.removeItem('jwt');
+          location.href = '/index.html';
+        }
+      }
+
+      // Load dashboard on page load
+      loadDashboard();
+    </script>
+  </body>
+</html>

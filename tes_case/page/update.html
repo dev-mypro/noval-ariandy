@@ -1,0 +1,124 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Update User</title>
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body>
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <a href="/home.html">Home</a>
+        <a href="/manage.html">Manage Users</a>
+      </div>
+      <div class="top-bar-right">
+        <a href="#" id="logoutLink">Logout</a>
+      </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+      <div class="welcome-section">
+        <h1 class="subtitle">Update User</h1>
+        <p class="description">Edit user information</p>
+        
+        <hr class="divider">
+        
+        <div class="form-container">
+          <form id="form">
+            <div>
+              <label>Name</label>
+              <input id="name" required />
+            </div>
+            <div>
+              <label>Phone (optional)</label>
+              <input id="phone" />
+            </div>
+            <div>
+              <label>Status</label>
+              <select id="status">
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+            </div>
+            <button type="submit">Save Changes</button>
+            <button type="button" id="back" style="background: #6c757d; margin-top: 10px;">Cancel</button>
+          </form>
+          <div id="msg"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const token = localStorage.getItem('jwt');
+      if (!token) { 
+        alert('Please login'); 
+        location.href = '/index.html'; 
+      }
+      
+      const params = new URLSearchParams(location.search);
+      const id = params.get('id');
+      if (!id) { 
+        alert('Missing user ID'); 
+        location.href = '/manage.html'; 
+      }
+
+      // Logout handler
+      document.getElementById('logoutLink').addEventListener('click', async (e) => {
+        e.preventDefault();
+        if (token) {
+          await fetch('/api/auth/logout', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + token }
+          }).catch(() => {});
+        }
+        localStorage.removeItem('jwt');
+        location.href = '/index.html';
+      });
+
+      async function load(){
+        const r = await fetch('/api/user/' + id, { 
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        if (!r.ok) { 
+          alert('Cannot load user'); 
+          location.href = '/manage.html'; 
+        }
+        const u = await r.json();
+        document.getElementById('name').value = u.name;
+        document.getElementById('phone').value = u.phoneNumber || '';
+        document.getElementById('status').value = u.status || 'Active';
+      }
+
+      document.getElementById('form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const msgEl = document.getElementById('msg');
+        const name = document.getElementById('name').value;
+        const phone = document.getElementById('phone').value;
+        const status = document.getElementById('status').value;
+        
+        const r = await fetch('/api/user/' + id, { 
+          method: 'PUT', 
+          headers: { 
+            'Content-Type': 'application/json', 
+            'Authorization': 'Bearer ' + token 
+          }, 
+          body: JSON.stringify({ name, phoneNumber: phone, status }) 
+        });
+        
+        if (r.status === 204) { 
+          msgEl.textContent = 'Update successful!';
+          msgEl.className = 'success';
+          setTimeout(() => location.href = '/manage.html', 800);
+        } else { 
+          msgEl.textContent = 'Update failed. Please try again.';
+          msgEl.className = 'error';
+        }
+      });
+
+      document.getElementById('back').addEventListener('click', () => location.href = '/manage.html');
+      load();
+    </script>
+  </body>
+</html>
